@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 Cenários de Teste — Motor de Embalagem</title>
+<style>
+  :root{
+    --tinta:#141b2d; --papel:#f2f0ea; --painel:#ffffff; --linha:#d9d5cb;
+    --azul:#1f4e79; --verde:#2f6b4f; --vermelho:#a8341f; --ambar:#8a6410;
+    --cinza:#6c6659; --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:14.5px;line-height:1.55;}
+  header{background:var(--tinta);color:var(--papel);padding:18px 24px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  header h1{font-size:17px;margin:0;font-weight:600;}
+  header .config{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12px;}
+  header input{background:#1f273c;border:1px solid #333c54;color:var(--papel);
+    padding:6px 9px;border-radius:5px;font-family:var(--mono);font-size:12px;width:210px;}
+  header .status{font-family:var(--mono);font-size:11.5px;color:#a9a48f;}
+  header .status.on{color:#8fd4ac;} header .status.off{color:#e08a78;}
+
+  main{max-width:1100px;margin:0 auto;padding:26px 20px 90px;}
+
+  .resumo-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px;}
+  .resumo-topo .placar{font-family:var(--mono);font-size:13px;background:var(--painel);
+    border:1px solid var(--linha);border-radius:6px;padding:9px 16px;}
+  .resumo-topo .placar b{font-size:16px;}
+
+  button{font-family:var(--mono);font-size:12.5px;padding:9px 16px;border-radius:5px;
+    border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);cursor:pointer;
+    font-weight:600;}
+  button:hover{opacity:.85;}
+  button.secundario{background:var(--painel);color:var(--tinta);}
+  button.pequeno{padding:6px 12px;font-size:11.5px;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+
+  .cenario{background:var(--painel);border:1px solid var(--linha);border-radius:8px;
+    margin-bottom:18px;overflow:hidden;}
+  .cenario-head{padding:16px 20px;border-bottom:1px solid var(--linha);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;}
+  .cenario-titulo{display:flex;align-items:center;gap:10px;}
+  .cenario-num{font-family:var(--mono);font-size:11px;background:var(--tinta);color:var(--papel);
+    width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;}
+  .cenario-titulo h2{font-size:15.5px;margin:0;}
+  .cenario-desc{color:var(--cinza);font-size:13px;margin:6px 0 0 34px;max-width:60ch;}
+  .cenario-testa{font-family:var(--mono);font-size:11px;color:var(--azul);margin:4px 0 0 34px;}
+  .cenario-acoes{display:flex;gap:8px;flex-shrink:0;}
+
+  .cenario-corpo{padding:16px 20px;}
+  details{margin:0 0 12px;}
+  summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;color:var(--cinza);
+    text-transform:uppercase;letter-spacing:.04em;padding:4px 0;}
+  pre{background:var(--tinta);color:#e2e0d8;padding:12px 14px;border-radius:6px;
+      font-family:var(--mono);font-size:11.5px;overflow-x:auto;max-height:340px;overflow-y:auto;
+      margin:8px 0 0;white-space:pre-wrap;word-break:break-word;}
+
+  .badge{font-family:var(--mono);font-size:10.5px;padding:2px 9px;border-radius:3px;
+    font-weight:700;display:inline-block;}
+  .badge.pendente{background:#eee;color:var(--cinza);}
+  .badge.passou{background:#e2efe8;color:var(--verde);}
+  .badge.falhou{background:#fae3dd;color:var(--vermelho);}
+  .badge.rodando{background:#e9f0f6;color:var(--azul);}
+
+  .checagens{margin:12px 0 0;padding:0;list-style:none;font-size:13px;}
+  .checagens li{padding:5px 0;display:flex;gap:8px;align-items:flex-start;}
+  .check-icone{font-family:var(--mono);font-weight:700;flex-shrink:0;width:18px;}
+  .check-icone.ok{color:var(--verde);}
+  .check-icone.falha{color:var(--vermelho);}
+
+  .kv{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 0;}
+  .kv div{background:#f4f2ec;border-radius:5px;padding:6px 12px;font-family:var(--mono);font-size:12px;}
+  .kv .n{font-weight:700;color:var(--azul);}
+
+  iframe.render3d{width:100%;height:420px;border:1px solid var(--linha);border-radius:7px;
+    margin-top:12px;background:#fff;}
+
+  @media (max-width:640px){
+    header .config{flex-wrap:wrap;} header input{width:150px;}
+    .cenario-desc,.cenario-testa{margin-left:0;}
+    .cenario-head{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 4 Cenários de Teste — Motor de Embalagem</h1>
+  <div class="config">
+    <span>API:</span>
+    <input type="text" id="cfg-url" value="http://localhost:8000">
+    <input type="password" id="cfg-key" placeholder="X-API-Key (opcional)">
+    <span id="status-conexao" class="status">verificando…</span>
+  </div>
+</header>
+
+<main>
+  <div class="resumo-topo">
+    <button id="btn-rodar-todos">▶ Rodar os 4 cenários</button>
+    <div class="placar" id="placar">0 de 4 rodados</div>
+  </div>
+
+  <div id="lista-cenarios"></div>
+</main>
+
+<script>
+/* ======================================================================
+   Os 4 cenários — payload pronto, nada pra preencher
+   ====================================================================== */
+const CENARIOS = [
+
+  // -------------------------------------------------------------------
+  {
+    id: 'feliz',
+    titulo: 'Pedido simples — caminho feliz',
+    descricao: 'Dois produtos comuns, uma caixa que cabe tudo, transportadora informada. ' +
+               'O caso mais básico: tudo deve fechar sem alerta nenhum.',
+    testa: 'status "ok" · 1 volume · sem alertas',
+    payload: {
+      itens: [
+        { sku: 'TINTA-UV', quantidade: 2 },
+        { sku: 'FILM-30', quantidade: 1 },
+      ],
+      caixas: [
+        { codigo: 'CX-01', nome: 'Caixa 1', comprimento_cm: 31, largura_cm: 27, altura_cm: 17,
+          espessura_parede_cm: 0.5, peso_tara_kg: 0.18, carga_max_kg: 15, custo_reais: 2.5 },
+        { codigo: 'CX-02', nome: 'Caixa 2', comprimento_cm: 49, largura_cm: 26, altura_cm: 25,
+          espessura_parede_cm: 0.5, peso_tara_kg: 0.26, carga_max_kg: 20, custo_reais: 3.2 },
+      ],
+      produtos: [
+        { sku: 'TINTA-UV', nome: 'Tinta UV', comprimento_cm: 6, largura_cm: 6, altura_cm: 18,
+          peso_kg: 0.9, categoria: 'tinta',
+          regra: { orientacao: 'em_pe', eixo_vertical: 'A', empilhavel: false } },
+        { sku: 'FILM-30', nome: 'Filme 30cm', comprimento_cm: 32, largura_cm: 10, altura_cm: 10,
+          peso_kg: 1.4, categoria: 'filme',
+          regra: { orientacao: 'livre', empilhavel: false, carga_suportada_kg: 0.5 } },
+      ],
+      transportadora: { tarifa_kg_reais: 18, custo_fixo_volume_reais: 24 },
+    },
+    checagens: [
+      { texto: 'HTTP 200', fn: (r) => r.httpStatus === 200 },
+      { texto: 'status da resposta é "ok"', fn: (r) => r.corpo.status === 'ok' },
+      { texto: 'usou exatamente 1 volume', fn: (r) => r.corpo.volumes?.length === 1 },
+      { texto: 'nenhum alerta', fn: (r) => (r.corpo.alertas || []).length === 0 },
+    ],
+    mostrar3d: true,
+  },
+
+  // -------------------------------------------------------------------
+  {
+    id: 'incompat',
+    titulo: 'Incompatibilidade — separação automática',
+    descricao: 'Tinta e poliamida no mesmo pedido, marcadas como incompatíveis. ' +
+               'O motor precisa separar em caixas diferentes sozinho — nunca pode ' +
+               'colocar as duas categorias juntas na mesma caixa.',
+    testa: 'nenhum volume mistura as duas categorias',
+    payload: {
+      itens: [
+        { sku: 'TINTA-UV', quantidade: 1 },
+        { sku: 'POLIAMIDA', quantidade: 1 },
+      ],
+      caixas: [
+        { codigo: 'CX-01', comprimento_cm: 31, largura_cm: 27, altura_cm: 17,
+          espessura_parede_cm: 0.5, carga_max_kg: 15, custo_reais: 2.5 },
+        { codigo: 'CX-05', comprimento_cm: 11, largura_cm: 11, altura_cm: 25,
+          espessura_parede_cm: 0.5, carga_max_kg: 5, custo_reais: 1.2 },
+      ],
+      produtos: [
+        { sku: 'TINTA-UV', comprimento_cm: 6, largura_cm: 6, altura_cm: 18, peso_kg: 0.9,
+          categoria: 'tinta', regra: { orientacao: 'em_pe', empilhavel: false } },
+        { sku: 'POLIAMIDA', comprimento_cm: 25, largura_cm: 18, altura_cm: 8, peso_kg: 1.05,
+          categoria: 'poliamida' },
+      ],
+      incompatibilidades: [
+        { a: 'categoria:tinta', b: 'categoria:poliamida' },
+      ],
+      transportadora: { tarifa_kg_reais: 18, custo_fixo_volume_reais: 24 },
+    },
+    checagens: [
+      { texto: 'HTTP 200', fn: (r) => r.httpStatus === 200 },
+      { texto: 'status é "ok"', fn: (r) => r.corpo.status === 'ok' },
+      { texto: 'usou 2 volumes (não coube separar em 1 por causa da regra)',
+        fn: (r) => r.corpo.volumes?.length === 2 },
+      { texto: 'nenhum volume tem as duas categorias juntas', fn: (r) => {
+          const skuCategoria = { 'TINTA-UV': 'tinta', 'POLIAMIDA': 'poliamida' };
+          return r.corpo.volumes.every(v => {
+            const cats = new Set(v.itens.map(i => skuCategoria[i.sku]));
+            return !(cats.has('tinta') && cats.has('poliamida'));
+          });
+        } },
+    ],
+    mostrar3d: false,
+  },
+
+  // -------------------------------------------------------------------
+  {
+    id: 'sem-transportadora',
+    titulo: 'Sem transportadora — perfil padrão e alerta',
+    descricao: 'Mesmo pedido do cenário 1, mas sem informar "transportadora" nenhuma. ' +
+               'A API precisa continuar funcionando (layout real), avisando que o ' +
+               'custo de frete não reflete nenhum contrato.',
+    testa: 'alerta TRANSPORTADORA_PADRAO presente · layout continua correto',
+    payload: {
+      itens: [ { sku: 'TINTA-UV', quantidade: 1 } ],
+      caixas: [
+        { codigo: 'CX-05', comprimento_cm: 11, largura_cm: 11, altura_cm: 25,
+          espessura_parede_cm: 0.5, carga_max_kg: 5, custo_reais: 1.2 },
+      ],
+      produtos: [
+        { sku: 'TINTA-UV', comprimento_cm: 6, largura_cm: 6, altura_cm: 18, peso_kg: 0.9,
+          categoria: 'tinta', regra: { orientacao: 'em_pe', empilhavel: false } },
+      ],
+      // <- de propósito, sem "transportadora" nenhuma
+    },
+    checagens: [
+      { texto: 'HTTP 200', fn: (r) => r.httpStatus === 200 },
+      { texto: 'alerta TRANSPORTADORA_PADRAO presente',
+        fn: (r) => (r.corpo.alertas || []).some(a => a.codigo === 'TRANSPORTADORA_PADRAO') },
+      { texto: 'mesmo assim empacotou 1 volume',
+        fn: (r) => r.corpo.volumes?.length === 1 },
+    ],
+    mostrar3d: false,
+  },
+
+  // -------------------------------------------------------------------
+  {
+    id: 'espessura-invalida',
+    titulo: 'Erro tratado — espessura de parede impossível',
+    descricao: 'Uma caixa de 10cm de comprimento externo com 8cm de espessura de parede ' +
+               '(o vão útil calculado seria negativo). A API precisa recusar com 422 e ' +
+               'uma mensagem clara — não pode aceitar silenciosamente e quebrar o cálculo depois.',
+    testa: 'HTTP 422 · mensagem cita a caixa e "espessura_parede_cm"',
+    payload: {
+      itens: [ { sku: 'X', quantidade: 1 } ],
+      caixas: [
+        { codigo: 'CX-IMPOSSIVEL', comprimento_cm: 10, largura_cm: 10, altura_cm: 10,
+          espessura_parede_cm: 8, carga_max_kg: 5 },
+      ],
+      produtos: [
+        { sku: 'X', comprimento_cm: 3, largura_cm: 3, altura_cm: 3, peso_kg: 0.1 },
+      ],
+    },
+    checagens: [
+      { texto: 'HTTP 422 (rejeitado, não 200 com resultado errado)',
+        fn: (r) => r.httpStatus === 422 },
+      { texto: 'mensagem cita o código da caixa',
+        fn: (r) => (r.corpo.detail || '').includes('CX-IMPOSSIVEL') },
+      { texto: 'mensagem cita "espessura_parede_cm"',
+        fn: (r) => (r.corpo.detail || '').includes('espessura_parede_cm') },
+    ],
+    mostrar3d: false,
+  },
+];
+
+/* ======================================================================
+   Motor de execução
+   ====================================================================== */
+function montarConfig() {
+  return {
+    baseUrl: document.getElementById('cfg-url').value.trim().replace(/\/+$/, ''),
+    apiKey: document.getElementById('cfg-key').value,
+  };
+}
+
+async function chamarApi(caminho, payload) {
+  const cfg = montarConfig();
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey) headers['X-API-Key'] = cfg.apiKey;
+  const resp = await fetch(cfg.baseUrl + caminho, {
+    method: 'POST', headers, body: JSON.stringify(payload),
+  });
+  const contentType = resp.headers.get('content-type') || '';
+  const corpo = contentType.includes('application/json') ? await resp.json() : await resp.text();
+  return { httpStatus: resp.status, corpo };
+}
+
+function badgeEl(id) { return document.getElementById('badge-' + id); }
+function setBadge(id, texto, classe) {
+  const el = badgeEl(id);
+  el.textContent = texto;
+  el.className = 'badge ' + classe;
+}
+
+async function rodarCenario(cenario) {
+  setBadge(cenario.id, 'rodando…', 'rodando');
+  const saidaEl = document.getElementById('saida-' + cenario.id);
+  const checagensEl = document.getElementById('checagens-' + cenario.id);
+  checagensEl.innerHTML = '';
+  saidaEl.textContent = 'chamando /v1/embalar…';
+
+  let resultado;
+  try {
+    resultado = await chamarApi('/v1/embalar', cenario.payload);
+  } catch (e) {
+    setBadge(cenario.id, 'falhou', 'falhou');
+    saidaEl.textContent = 'Erro de rede: ' + e.message +
+      '\n\nConfira a URL da API no topo da página, e se o CORS está liberado.';
+    return false;
+  }
+
+  saidaEl.textContent = `HTTP ${resultado.httpStatus}\n` + JSON.stringify(resultado.corpo, null, 2);
+
+  let todasPassaram = true;
+  cenario.checagens.forEach(chk => {
+    let passou;
+    try { passou = !!chk.fn(resultado); } catch (e) { passou = false; }
+    if (!passou) todasPassaram = false;
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="check-icone ${passou ? 'ok' : 'falha'}">${passou ? '✓' : '✗'}</span>${chk.texto}`;
+    checagensEl.appendChild(li);
+  });
+
+  setBadge(cenario.id, todasPassaram ? 'passou' : 'falhou', todasPassaram ? 'passou' : 'falhou');
+
+  if (cenario.mostrar3d && resultado.httpStatus === 200) {
+    try {
+      const cfg = montarConfig();
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.apiKey) headers['X-API-Key'] = cfg.apiKey;
+      const resp3d = await fetch(cfg.baseUrl + '/v1/embalar/visualizar', {
+        method: 'POST', headers, body: JSON.stringify(cenario.payload),
+      });
+      const html = await resp3d.text();
+      const container = document.getElementById('render3d-' + cenario.id);
+      if (resp3d.ok) {
+        container.innerHTML = '<iframe class="render3d" sandbox="allow-scripts"></iframe>';
+        container.querySelector('iframe').srcdoc = html;
+      }
+    } catch (e) { /* 3D é bônus; se falhar, o teste principal já rodou */ }
+  }
+
+  return todasPassaram;
+}
+
+async function rodarTodos() {
+  const btn = document.getElementById('btn-rodar-todos');
+  btn.disabled = true;
+  let passaram = 0;
+  for (const cenario of CENARIOS) {
+    const ok = await rodarCenario(cenario);
+    if (ok) passaram++;
+    atualizarPlacar();
+  }
+  btn.disabled = false;
+  atualizarPlacar(true);
+}
+
+function atualizarPlacar(finalizado) {
+  const rodados = CENARIOS.filter(c => badgeEl(c.id).classList.contains('passou') ||
+                                        badgeEl(c.id).classList.contains('falhou')).length;
+  const passaram = CENARIOS.filter(c => badgeEl(c.id).classList.contains('passou')).length;
+  const placar = document.getElementById('placar');
+  placar.innerHTML = `<b>${passaram}</b> de ${CENARIOS.length} cenários passaram` +
+    (rodados < CENARIOS.length ? ` (${rodados} rodados até agora)` : '');
+}
+
+/* ======================================================================
+   Montagem da página
+   ====================================================================== */
+function renderizarCenarios() {
+  const lista = document.getElementById('lista-cenarios');
+  lista.innerHTML = CENARIOS.map((c, i) => `
+    <div class="cenario">
+      <div class="cenario-head">
+        <div>
+          <div class="cenario-titulo">
+            <span class="cenario-num">${i + 1}</span>
+            <h2>${c.titulo}</h2>
+            <span class="badge pendente" id="badge-${c.id}">não rodado</span>
+          </div>
+          <p class="cenario-desc">${c.descricao}</p>
+          <p class="cenario-testa">testa: ${c.testa}</p>
+        </div>
+        <div class="cenario-acoes">
+          <button class="secundario pequeno" data-rodar="${c.id}">▶ rodar</button>
+        </div>
+      </div>
+      <div class="cenario-corpo">
+        <details>
+          <summary>ver payload enviado</summary>
+          <pre>${JSON.stringify(c.payload, null, 2)}</pre>
+        </details>
+        <ul class="checagens" id="checagens-${c.id}"></ul>
+        <details>
+          <summary>ver resposta completa da API</summary>
+          <pre id="saida-${c.id}">(ainda não rodou)</pre>
+        </details>
+        <div id="render3d-${c.id}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  lista.querySelectorAll('[data-rodar]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const cenario = CENARIOS.find(c => c.id === btn.dataset.rodar);
+      await rodarCenario(cenario);
+      atualizarPlacar();
+    });
+  });
+}
+
+async function verificarConexao() {
+  const el = document.getElementById('status-conexao');
+  el.textContent = 'verificando…'; el.className = 'status';
+  try {
+    const cfg = montarConfig();
+    const resp = await fetch(cfg.baseUrl + '/v1/saude');
+    if (resp.ok) { el.textContent = 'conectado'; el.className = 'status on'; }
+    else { el.textContent = `respondeu ${resp.status}`; el.className = 'status off'; }
+  } catch (e) {
+    el.textContent = 'sem conexão'; el.className = 'status off';
+  }
+}
+
+document.getElementById('cfg-url').addEventListener('change', verificarConexao);
+document.getElementById('btn-rodar-todos').addEventListener('click', rodarTodos);
+
+renderizarCenarios();
+verificarConexao();
+</script>
+</body>
+</html>

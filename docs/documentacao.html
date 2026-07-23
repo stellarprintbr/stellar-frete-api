@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação — Motor de Embalagem (API universal)</title>
+<style>
+  :root{
+    --tinta:#141b2d; --papel:#f2f0ea; --painel:#ffffff; --linha:#d9d5cb;
+    --linha-forte:#b9b3a5; --azul:#1f4e79; --verde:#2f6b4f; --vermelho:#a8341f;
+    --ambar:#8a6410; --cinza:#6c6659;
+    --mono:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:20px;}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .layout{display:grid;grid-template-columns:250px 1fr;max-width:1280px;margin:0 auto;}
+  nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;
+    padding:28px 20px 60px;border-right:1px solid var(--linha);}
+  nav .marca{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--vermelho);margin-bottom:18px;}
+  nav a{display:block;padding:5px 0;color:var(--cinza);text-decoration:none;
+    font-size:13.5px;border-left:2px solid transparent;padding-left:10px;margin-left:-10px;}
+  nav a:hover{color:var(--tinta);border-left-color:var(--vermelho);}
+  nav .grupo{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--linha-forte);margin:20px 0 6px;font-weight:700;}
+  main{padding:36px 44px 120px;min-width:0;}
+
+  h1{font-size:32px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em;}
+  h2{font-size:23px;margin:52px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--tinta);
+     letter-spacing:-.01em;}
+  h3{font-size:17px;margin:32px 0 8px;}
+  h4{font-size:14px;margin:22px 0 6px;font-family:var(--mono);color:var(--azul);
+     text-transform:uppercase;letter-spacing:.05em;}
+  p{margin:10px 0;max-width:74ch;}
+  .lead{font-size:16.5px;color:var(--cinza);max-width:70ch;margin-bottom:6px;}
+  ul,ol{max-width:74ch;padding-left:22px;}
+  li{margin:6px 0;}
+  a{color:var(--azul);}
+  code{font-family:var(--mono);font-size:.88em;background:#e7e4db;padding:1.5px 5px;border-radius:3px;}
+  pre{background:var(--tinta);color:#e8e6df;padding:16px 18px;border-radius:6px;
+      overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6;
+      margin:12px 0;}
+  pre code{background:none;padding:0;font-size:inherit;color:inherit;}
+  .c-com{color:#8b93a7;} .c-str{color:#a8d5a2;} .c-key{color:#9ec5e8;} .c-num{color:#e0b080;}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;
+        background:var(--painel);border:1px solid var(--linha);}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);vertical-align:top;}
+  th{background:#eceae2;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;
+     color:var(--cinza);font-weight:700;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-size:12px;}
+
+  .box{padding:13px 16px;border-radius:5px;margin:16px 0;border-left:3px solid;
+       font-size:14px;max-width:76ch;}
+  .box p{margin:6px 0;}
+  .perigo{background:#fbeae6;border-color:var(--vermelho);} .perigo strong{color:var(--vermelho);}
+  .aviso{background:#fdf4e0;border-color:var(--ambar);} .aviso strong{color:var(--ambar);}
+  .ok{background:#e8f2ec;border-color:var(--verde);} .ok strong{color:var(--verde);}
+  .info{background:#e9f0f6;border-color:var(--azul);} .info strong{color:var(--azul);}
+
+  .metodo{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;
+    padding:3px 8px;border-radius:3px;letter-spacing:.04em;margin-right:8px;}
+  .post{background:var(--verde);color:#fff;} .get{background:var(--azul);color:#fff;}
+  .rota{font-family:var(--mono);font-size:15px;font-weight:600;}
+  .endpoint{background:var(--painel);border:1px solid var(--linha);border-radius:6px;
+    padding:18px 20px;margin:18px 0;}
+
+  .diagrama{background:var(--painel);border:1px solid var(--linha);border-radius:7px;
+    padding:20px;margin:16px 0;font-family:var(--mono);font-size:12.5px;
+    text-align:center;line-height:2;}
+  .diagrama .caixa{display:inline-block;border:1.5px solid var(--tinta);border-radius:5px;
+    padding:8px 16px;background:#fbfaf7;}
+  .diagrama .seta{color:var(--cinza);margin:0 6px;}
+
+  footer{margin-top:70px;padding-top:20px;border-top:1px solid var(--linha);
+    font-family:var(--mono);font-size:11.5px;color:var(--linha-forte);}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;}
+    nav{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--linha);
+        padding:18px 16px;}
+    nav a{display:inline-block;margin-right:12px;border-left:none;padding-left:0;margin-left:0;}
+    nav .grupo{margin:12px 0 4px;}
+    main{padding:22px 16px 70px;}
+    h1{font-size:25px;} h2{font-size:19px;}
+    pre{font-size:11.5px;}
+    table{font-size:12px;} th,td{padding:7px 8px;}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="marca">Motor de Embalagem</div>
+  <div class="grupo">Começo</div>
+  <a href="#oque">O que é esta API</a>
+  <a href="#arquitetura">Por que sem banco</a>
+  <a href="#subir">Colocar no ar</a>
+  <div class="grupo">Usar</div>
+  <a href="#embalar">POST /v1/embalar</a>
+  <a href="#caixas">Objeto: caixa</a>
+  <a href="#produtos">Objeto: produto</a>
+  <a href="#transportadora">Objeto: transportadora</a>
+  <a href="#resposta">Entender a resposta</a>
+  <a href="#visualizar">POST /v1/embalar/visualizar</a>
+  <div class="grupo">Integrar</div>
+  <a href="#exemplos">Exemplos por linguagem</a>
+  <a href="#tester">Testador incluído</a>
+  <div class="grupo">Referência</div>
+  <a href="#erros">Erros comuns</a>
+  <a href="#alertas">Catálogo de alertas</a>
+  <a href="#praticas">Boas práticas</a>
+</nav>
+
+<main>
+
+<h1>Motor de Embalagem — API universal</h1>
+<p class="lead">Um serviço HTTP que resolve um único problema: dado um pedido de produtos e um
+catálogo de caixas, decide quantas caixas usar, o que vai em cada uma, a posição exata de cada
+item e o custo estimado. Sem banco de dados. Sem cadastro prévio. Sem estado entre chamadas.</p>
+
+<!-- ================================================================= -->
+<h2 id="oque">O que é esta API</h2>
+
+<p>Você manda, numa única requisição, tudo que o cálculo precisa: a lista de produtos do
+pedido (nome, dimensões C×L×A, peso, regras de orientação) e o catálogo de caixas disponíveis
+(dimensões externas e internas, peso, custo). A API devolve:</p>
+
+<ul>
+<li><strong>Quantidade de caixas</strong> necessárias</li>
+<li><strong>Agrupamento</strong> — quais produtos vão em qual caixa</li>
+<li><strong>Layout</strong> — posição X/Y/Z exata de cada item dentro de cada caixa</li>
+<li><strong>Peso cubado e peso real</strong> de cada volume</li>
+<li><strong>Custo estimado</strong> da solução escolhida</li>
+</ul>
+
+<p>O problema por trás disso chama-se <strong>bin packing 3D</strong> — NP-difícil, sem
+fórmula fechada. O motor gera várias soluções candidatas (caixa única testando todo o
+catálogo, combinações de múltiplas caixas, atalho de lote pra itens idênticos) e escolhe a de
+menor custo, não a primeira que "serve". Tudo isso roda em memória, geralmente em menos de
+10ms.</p>
+
+<div class="diagrama">
+  <span class="caixa">produtos + caixas (JSON)</span>
+  <span class="seta">──▶</span>
+  <span class="caixa">motor de bin-packing 3D</span>
+  <span class="seta">──▶</span>
+  <span class="caixa">layout + custo (JSON)</span>
+</div>
+
+<!-- ================================================================= -->
+<h2 id="arquitetura">Por que esta API não tem banco de dados</h2>
+
+<p>Isso é uma decisão de arquitetura, não uma limitação. Esta API resolve <strong>geometria e
+custo</strong> — nada além disso. Ela não sabe o que é um "produto cadastrado", não tem
+conceito de catálogo persistido, não guarda histórico de pedido nenhum. Cada requisição é
+completa e independente: o resultado depende só do que veio no corpo dela.</p>
+
+<table>
+<tr><th>Responsabilidade</th><th>Onde vive</th></tr>
+<tr><td>Cadastro de produtos, dimensões, regras de orientação</td>
+    <td><strong>No seu sistema</strong> (ERP, e-commerce, admin próprio)</td></tr>
+<tr><td>Catálogo de caixas, custos, transportadoras</td>
+    <td><strong>No seu sistema</strong></td></tr>
+<tr><td>Geometria: o que cabe onde, qual a melhor combinação de caixas</td>
+    <td><strong>Esta API</strong></td></tr>
+<tr><td>Custo: peso cubado, comparação entre soluções, escolha da mais barata</td>
+    <td><strong>Esta API</strong></td></tr>
+</table>
+
+<p>Essa separação é o que torna o serviço <strong>universal</strong>: qualquer sistema — Next.js,
+WordPress, um ERP legado, um script batch — pode chamar esta API sem precisar rodar Postgres,
+sem sincronizar schema, sem se acoplar a nenhuma estrutura de dados específica. Só precisa
+montar um JSON.</p>
+
+<div class="box ok">
+<p><strong>Sem infraestrutura pra manter.</strong> Não tem migração de banco, não tem
+container de Postgres, não tem sincronização de schema entre ambientes. A imagem Docker sobe
+e já está pronta — não espera nada externo.</p>
+</div>
+
+<!-- ================================================================= -->
+<h2 id="subir">Colocar no ar</h2>
+
+<pre><code>cp .env.example .env    <span class="c-com"># preencha API_KEY</span>
+docker compose up -d --build
+curl http://localhost:8000/v1/saude
+<span class="c-com"># {"status":"ok"}</span></code></pre>
+
+<p>Sem Docker: <code>pip install -r requirements.txt</code> e
+<code>uvicorn app.main:app --host 0.0.0.0 --port 8000</code>. Documentação interativa (Swagger)
+em <code>/docs</code>.</p>
+
+<h4>Variáveis de ambiente</h4>
+<table>
+<tr><th>Variável</th><th>Padrão</th><th>O que faz</th></tr>
+<tr><td><code>API_KEY</code></td><td>vazio</td>
+    <td>Se preenchida, exige header <code>X-API-Key</code> em <code>/v1/embalar</code>.</td></tr>
+<tr><td><code>CORS_ORIGINS</code></td><td><code>*</code></td>
+    <td>Origens liberadas pra chamar a API direto do navegador.</td></tr>
+<tr><td><code>TEMPO_MAX_MS</code></td><td>800</td>
+    <td>Orçamento de tempo padrão do motor por requisição.</td></tr>
+<tr><td><code>TEMPO_TETO_MS</code></td><td>5000</td>
+    <td>Teto absoluto — o cliente pode pedir menos, nunca mais.</td></tr>
+</table>
+
+<h4>Testes</h4>
+<pre><code>docker compose exec api python -m pytest tests/ -v</code></pre>
+<p>34 testes: 20 de geometria pura (motor) e 14 da API HTTP — nenhum deles precisa de banco
+rodando em lugar nenhum.</p>
+
+<!-- ================================================================= -->
+<h2 id="embalar">POST /v1/embalar</h2>
+
+<div class="endpoint">
+<span class="metodo post">POST</span><span class="rota">/v1/embalar</span>
+<p style="margin-top:10px">O único endpoint que importa. Recebe o pedido completo, devolve o
+cálculo completo.</p>
+</div>
+
+<h4>Cabeçalhos</h4>
+<pre><code>Content-Type: application/json
+X-API-Key: sua-chave     <span class="c-com"># só se API_KEY estiver configurada</span></code></pre>
+
+<h4>Corpo da requisição — visão geral</h4>
+<pre><code>{
+  <span class="c-key">"itens"</span>: [ <span class="c-com">// o que o cliente pediu</span>
+    { <span class="c-key">"sku"</span>: <span class="c-str">"TINTA-UV"</span>, <span class="c-key">"quantidade"</span>: <span class="c-num">2</span> },
+    { <span class="c-key">"sku"</span>: <span class="c-str">"FILM-30"</span>,  <span class="c-key">"quantidade"</span>: <span class="c-num">1</span> }
+  ],
+  <span class="c-key">"caixas"</span>: [ <span class="c-com">/* catálogo de caixas disponíveis — ver seção abaixo */</span> ],
+  <span class="c-key">"produtos"</span>: [ <span class="c-com">/* dimensões e regras de cada SKU — ver seção abaixo */</span> ],
+  <span class="c-key">"transportadora"</span>: { <span class="c-com">/* opcional — ver seção abaixo */</span> },
+  <span class="c-key">"incompatibilidades"</span>: [ <span class="c-com">/* opcional */</span> ],
+  <span class="c-key">"pedido_ref"</span>: <span class="c-str">"PED-10482"</span>,
+  <span class="c-key">"opcoes"</span>: { <span class="c-key">"tempo_max_ms"</span>: <span class="c-num">800</span> }
+}</code></pre>
+
+<table>
+<tr><th>Campo</th><th>Obrigatório</th><th>Observação</th></tr>
+<tr><td><code>itens[]</code></td><td><strong>sim</strong></td>
+    <td>1 a 500 linhas. SKU repetido é rejeitado — some a quantidade numa linha só.</td></tr>
+<tr><td><code>caixas[]</code></td><td><strong>sim</strong></td>
+    <td>Ao menos 1. Código repetido é rejeitado.</td></tr>
+<tr><td><code>produtos[]</code></td><td><strong>sim</strong></td>
+    <td>Precisa cobrir todo SKU citado em <code>itens</code>. SKU sem produto correspondente
+    vira alerta, não erro fatal.</td></tr>
+<tr><td><code>transportadora</code></td><td>não</td>
+    <td>Omitida: usa perfil genérico com custo zerado + alerta.</td></tr>
+<tr><td><code>incompatibilidades[]</code></td><td>não</td>
+    <td>Pares de categoria/SKU que não podem dividir a mesma caixa.</td></tr>
+<tr><td><code>opcoes.tempo_max_ms</code></td><td>não</td>
+    <td>Mínimo 50. Nunca excede <code>TEMPO_TETO_MS</code> do servidor.</td></tr>
+</table>
+
+<!-- ================================================================= -->
+<h2 id="caixas">Objeto: caixa</h2>
+
+<pre><code>{
+  <span class="c-key">"codigo"</span>: <span class="c-str">"CX-01"</span>,
+  <span class="c-key">"nome"</span>: <span class="c-str">"Caixa pequena"</span>,
+  <span class="c-key">"comprimento_cm"</span>: <span class="c-num">31</span>, <span class="c-key">"largura_cm"</span>: <span class="c-num">27</span>, <span class="c-key">"altura_cm"</span>: <span class="c-num">17</span>,
+  <span class="c-key">"espessura_parede_cm"</span>: <span class="c-num">0.5</span>,
+  <span class="c-key">"peso_tara_kg"</span>: <span class="c-num">0.18</span>,
+  <span class="c-key">"carga_max_kg"</span>: <span class="c-num">15</span>,
+  <span class="c-key">"custo_reais"</span>: <span class="c-num">2.50</span>
+}</code></pre>
+
+<table>
+<tr><th>Campo</th><th>Obrigatório</th><th>Significado</th></tr>
+<tr><td><code>codigo</code></td><td>sim</td><td>Identificador único dentro da requisição</td></tr>
+<tr><td><code>comprimento_cm</code> / <code>largura_cm</code> / <code>altura_cm</code></td>
+    <td>sim</td><td><strong>Medida externa</strong> — o que uma transportadora mediria</td></tr>
+<tr><td><code>espessura_parede_cm</code></td><td>não</td>
+    <td>Espessura do papelão. O vão útil é calculado sozinho: <code>útil = externa −
+    2×espessura</code> em cada eixo. É a forma recomendada — você normalmente só sabe a
+    espessura da parede, não o vão interno exato.</td></tr>
+<tr><td><code>comprimento_util_cm</code> / <code>largura_util_cm</code> / <code>altura_util_cm</code></td>
+    <td>não</td>
+    <td>Vão interno medido direto, eixo por eixo. Use quando a caixa não tem parede
+    uniforme (reforço, fundo mais grosso etc.). <strong>Tem prioridade</strong> sobre
+    <code>espessura_parede_cm</code> se os dois vierem preenchidos.</td></tr>
+<tr><td><code>peso_tara_kg</code></td><td>não (padrão 0)</td>
+    <td>Peso da caixa vazia. Some ao peso do conteúdo pro peso real do volume.</td></tr>
+<tr><td><code>carga_max_kg</code></td><td>sim</td><td>Limite de peso suportado</td></tr>
+<tr><td><code>custo_reais</code></td><td>não (padrão 0)</td>
+    <td>Custo de aquisição da caixa — entra na comparação de custo entre soluções.</td></tr>
+</table>
+
+<h4>Como o vão útil é resolvido</h4>
+<ol>
+<li>Se <code>*_util_cm</code> foi informado nesse eixo, usa exatamente esse valor.</li>
+<li>Senão, se <code>espessura_parede_cm</code> foi informado, calcula
+    <code>externa − 2×espessura</code>.</li>
+<li>Se nenhum dos dois veio, assume útil = externa (impreciso, mas evita obrigar o campo
+    pra quem só quer testar rápido).</li>
+</ol>
+
+<div class="box perigo">
+<p><strong>Medida externa ≠ medida interna.</strong> Um item de 30cm de comprimento não cabe
+numa caixa com 30cm de <em>comprimento externo</em> — falta a espessura das duas paredes.
+Preencha <code>espessura_parede_cm</code> (ou as medidas úteis direto) sempre que puder; é a
+diferença entre o motor prometer um encaixe que existe de verdade ou um que só existe no
+papel.</p>
+</div>
+
+<div class="box aviso">
+<p><strong>Espessura maior que a metade de algum eixo dá erro 422 claro</strong>, em vez de
+silenciosamente zerar o vão útil. Ex.: espessura de 8cm numa caixa de 10cm de comprimento
+externo deixaria o vão útil negativo — a API recusa com uma mensagem dizendo exatamente qual
+caixa e qual eixo, em vez de deixar passar um valor inválido que faria todo produto "não
+caber" sem explicação.</p>
+</div>
+
+<!-- ================================================================= -->
+<h2 id="produtos">Objeto: produto</h2>
+
+<pre><code>{
+  <span class="c-key">"sku"</span>: <span class="c-str">"TINTA-UV"</span>,
+  <span class="c-key">"nome"</span>: <span class="c-str">"Tinta UV AuroraINK"</span>,
+  <span class="c-key">"comprimento_cm"</span>: <span class="c-num">6</span>, <span class="c-key">"largura_cm"</span>: <span class="c-num">6</span>, <span class="c-key">"altura_cm"</span>: <span class="c-num">18</span>,
+  <span class="c-key">"peso_kg"</span>: <span class="c-num">0.9</span>,
+  <span class="c-key">"categoria"</span>: <span class="c-str">"tinta"</span>,
+  <span class="c-key">"regra"</span>: {
+    <span class="c-key">"orientacao"</span>: <span class="c-str">"em_pe"</span>,
+    <span class="c-key">"eixo_vertical"</span>: <span class="c-str">"A"</span>,
+    <span class="c-key">"empilhavel"</span>: <span class="c-num">false</span>,
+    <span class="c-key">"carga_suportada_kg"</span>: <span class="c-num">0</span>,
+    <span class="c-key">"modo_embalagem"</span>: <span class="c-str">"catalogo"</span>,
+    <span class="c-key">"folga_mm"</span>: <span class="c-num">5</span>
+  }
+}</code></pre>
+
+<h4>Campos de <code>regra</code> (todos opcionais — o padrão é o mais permissivo)</h4>
+<table>
+<tr><th>Campo</th><th>Padrão</th><th>Valores / significado</th></tr>
+<tr><td><code>orientacao</code></td><td><code>livre</code></td>
+    <td><code>livre</code> (6 rotações) · <code>em_pe</code> (eixo vertical travado, gira só
+    na horizontal) · <code>deitado</code> (eixo vertical NUNCA fica em pé) ·
+    <code>travada</code> (nenhuma rotação)</td></tr>
+<tr><td><code>eixo_vertical</code></td><td><code>A</code></td>
+    <td><code>C</code>, <code>L</code> ou <code>A</code> — qual das três medidas é
+    fisicamente o topo do produto. Ver aviso abaixo.</td></tr>
+<tr><td><code>empilhavel</code></td><td><code>true</code></td>
+    <td>Se falso, nada pode ficar em cima deste item.</td></tr>
+<tr><td><code>carga_suportada_kg</code></td><td>0</td>
+    <td>Quanto este item aguenta em cima (verificado por coluna acumulada, não só o
+    vizinho direto).</td></tr>
+<tr><td><code>modo_embalagem</code></td><td><code>catalogo</code></td>
+    <td><code>catalogo</code> (motor escolhe) · <code>caixa_fixa</code> (sempre a caixa
+    referenciada) · <code>sem_caixa</code> (produto viaja sozinho, é o próprio volume)</td></tr>
+<tr><td><code>caixa_fixa_codigo</code></td><td>—</td>
+    <td>Obrigatório se <code>modo_embalagem="caixa_fixa"</code>. Precisa existir na lista
+    <code>caixas</code> desta mesma requisição.</td></tr>
+<tr><td><code>caixa_fixa_consolida</code></td><td><code>true</code></td>
+    <td>Enche a caixa fixa com quantas unidades couberem. Falso: uma caixa por unidade.</td></tr>
+<tr><td><code>folga_mm</code></td><td>0</td>
+    <td>Folga de embalagem (plástico bolha etc.) somada nos dois lados de cada eixo.</td></tr>
+</table>
+
+<div class="box perigo">
+<p><strong>O bug mais comum: eixo vertical no campo errado.</strong> "Sempre em pé" não diz
+qual medida do cadastro é a vertical. Um frasco pode estar medido como C=18, L=6, A=6
+(alguém mediu deitado na bancada). Se o motor assumisse "em pé = travar o campo altura", ele
+travaria o frasco <em>deitado</em> e nenhum erro seria lançado. Por isso <code>eixo_vertical</code>
+existe: diga explicitamente qual campo (C, L ou A) é fisicamente o topo do produto.</p>
+</div>
+
+<!-- ================================================================= -->
+<h2 id="transportadora">Objeto: transportadora (opcional)</h2>
+
+<pre><code>{
+  <span class="c-key">"metodo_cubagem"</span>: <span class="c-str">"divisor_cm3"</span>,
+  <span class="c-key">"divisor_cm3"</span>: <span class="c-num">6000</span>,
+  <span class="c-key">"max_soma_dimensoes_cm"</span>: <span class="c-num">200</span>,
+  <span class="c-key">"tarifa_kg_reais"</span>: <span class="c-num">18.00</span>,
+  <span class="c-key">"custo_fixo_volume_reais"</span>: <span class="c-num">24.00</span>
+}</code></pre>
+
+<table>
+<tr><th>Campo</th><th>Padrão</th><th>Observação</th></tr>
+<tr><td><code>metodo_cubagem</code></td><td><code>divisor_cm3</code></td>
+    <td><code>divisor_cm3</code> (Correios/aéreo: volume ÷ divisor) ou <code>fator_m3</code>
+    (rodoviária: volume × fator por m³)</td></tr>
+<tr><td><code>divisor_cm3</code></td><td>6000</td><td>Só usado se método = divisor_cm3</td></tr>
+<tr><td><code>fator_m3_kg</code></td><td>—</td><td>kg por m³. Só usado se método = fator_m3</td></tr>
+<tr><td><code>max_soma_dimensoes_cm</code>, <code>max_lado_cm</code>,
+    <code>min_maior_lado_cm</code>, <code>min_lado_medio_cm</code>,
+    <code>min_menor_lado_cm</code>, <code>peso_max_volume_kg</code></td>
+    <td>—</td><td>Limites de postagem. Caixa que excede é descartada como candidata.</td></tr>
+<tr><td><code>tarifa_kg_reais</code></td><td>0</td>
+    <td>Usada pra <em>comparar</em> soluções entre si — não é a cotação final de frete.</td></tr>
+<tr><td><code>custo_fixo_volume_reais</code></td><td>0</td>
+    <td><strong>O campo mais importante desta seção</strong> — ver aviso abaixo.</td></tr>
+</table>
+
+<div class="box perigo">
+<p><strong>Sem <code>custo_fixo_volume_reais</code>, o motor picota o pedido em caixinhas.</strong>
+Peso cubado é calculado a partir do <em>tamanho da caixa</em>, não do conteúdo. Duas caixas
+menores quase sempre somam menos volume que uma maior — a maior carrega o próprio ar como
+custo. Um otimizador que só minimiza cubagem converge pra "uma caixinha por produto":
+matematicamente correto, operacionalmente absurdo. Este campo é o custo real de despachar um
+volume a mais (frete mínimo + coleta + mão de obra) — é o único freio contra isso. Omitido, a
+API ainda funciona (o layout é real), mas o custo não reflete sua operação.</p>
+</div>
+
+<h4>Incompatibilidades (opcional)</h4>
+<pre><code><span class="c-key">"incompatibilidades"</span>: [
+  { <span class="c-key">"a"</span>: <span class="c-str">"categoria:tinta"</span>, <span class="c-key">"b"</span>: <span class="c-str">"categoria:poliamida"</span> }
+]</code></pre>
+<p>Prefixe com <code>categoria:</code> ou <code>sku:</code>. Itens incompatíveis nunca dividem
+a mesma caixa — o motor os separa automaticamente, escolhendo entre eles pelo menor custo total.</p>
+
+<!-- ================================================================= -->
+<h2 id="resposta">Entender a resposta</h2>
+
+<pre><code>{
+  <span class="c-key">"status"</span>: <span class="c-str">"ok"</span>,
+  <span class="c-key">"volumes"</span>: [
+    {
+      <span class="c-key">"sequencia"</span>: <span class="c-num">1</span>,
+      <span class="c-key">"origem"</span>: <span class="c-str">"catalogo"</span>,
+      <span class="c-key">"caixa"</span>: { <span class="c-key">"codigo"</span>: <span class="c-str">"CX-02"</span>, <span class="c-key">"nome"</span>: <span class="c-str">"Caixa 2"</span> },
+      <span class="c-key">"dimensoes_externas_cm"</span>: [<span class="c-num">49.0</span>, <span class="c-num">26.0</span>, <span class="c-num">25.0</span>],
+      <span class="c-key">"peso_real_kg"</span>: <span class="c-num">3.46</span>,
+      <span class="c-key">"peso_cubado_kg"</span>: <span class="c-num">5.308</span>,
+      <span class="c-key">"peso_taxavel_kg"</span>: <span class="c-num">5.308</span>,   <span class="c-com">// &lt;- este vai pra cotação de frete</span>
+      <span class="c-key">"ocupacao_percentual"</span>: <span class="c-num">15.6</span>,
+      <span class="c-key">"itens"</span>: [
+        { <span class="c-key">"sku"</span>: <span class="c-str">"FILM-30"</span>, <span class="c-key">"posicao_mm"</span>: [<span class="c-num">0</span>,<span class="c-num">0</span>,<span class="c-num">0</span>],
+          <span class="c-key">"dimensoes_ocupadas_mm"</span>: [<span class="c-num">320</span>,<span class="c-num">100</span>,<span class="c-num">100</span>], <span class="c-key">"orientacao"</span>: <span class="c-str">"CLA"</span> }
+      ]
+    }
+  ],
+  <span class="c-key">"resumo"</span>: {
+    <span class="c-key">"total_volumes"</span>: <span class="c-num">1</span>,
+    <span class="c-key">"peso_real_total_kg"</span>: <span class="c-num">3.46</span>,
+    <span class="c-key">"peso_taxavel_total_kg"</span>: <span class="c-num">5.308</span>,
+    <span class="c-key">"custo_estimado_centavos"</span>: <span class="c-num">12274</span>
+  },
+  <span class="c-key">"alertas"</span>: [],
+  <span class="c-key">"diagnostico"</span>: { <span class="c-key">"candidatos"</span>: <span class="c-num">4</span>, <span class="c-key">"estrategia"</span>: <span class="c-str">"unica:CX-02"</span>, <span class="c-key">"tempo_ms"</span>: <span class="c-num">3</span> }
+}</code></pre>
+
+<h3>Os três valores de <code>status</code></h3>
+<table>
+<tr><th>Status</th><th>Significa</th><th>O que fazer</th></tr>
+<tr><td><code>ok</code></td><td>Tudo empacotado, sem ressalva</td><td>Seguir pra cotação</td></tr>
+<tr><td><code>parcial</code></td><td>Empacotou, mas há alertas</td>
+    <td>Ler <code>alertas</code> — algum SKU pode ter ficado de fora</td></tr>
+<tr><td><code>erro</code></td><td>Não foi possível empacotar nada</td>
+    <td><code>volumes</code> vem vazio; ver o alerta</td></tr>
+</table>
+
+<div class="box perigo">
+<p><strong>Nunca ignore <code>status: "parcial"</code>.</strong> Normalmente significa que
+algum SKU do pedido não tinha entrada correspondente em <code>produtos</code>. O frete
+calculado não inclui esse item. Trate como bloqueio, não como aviso decorativo.</p>
+</div>
+
+<h3>Como ler <code>posicao_mm</code></h3>
+<p>Origem <code>(0,0,0)</code> no canto inferior esquerdo do fundo da caixa.
+<strong>X</strong> = comprimento, <strong>Y</strong> = largura, <strong>Z</strong> = altura.
+<code>orientacao</code> ("CLA", "LCA"...) diz qual medida do cadastro foi pra qual eixo.</p>
+
+<h3>Use <code>peso_taxavel_kg</code>, não <code>peso_real_kg</code></h3>
+<p>A transportadora cobra pelo maior entre peso real e cubado — o campo <code>peso_taxavel_kg</code>
+já é esse valor. Usar <code>peso_real_kg</code> na cotação real subestima o frete.</p>
+
+<!-- ================================================================= -->
+<h2 id="visualizar">POST /v1/embalar/visualizar</h2>
+
+<div class="endpoint">
+<span class="metodo post">POST</span><span class="rota">/v1/embalar/visualizar</span>
+<p style="margin-top:10px">Mesmo corpo de requisição de <code>/v1/embalar</code>. Devolve uma
+página HTML com o layout renderizado em 3D — coordenadas <strong>reais</strong> do cálculo,
+girável com o mouse. Abra a resposta direto no navegador ou embuta num
+<code>&lt;iframe srcdoc="..."&gt;</code>.</p>
+</div>
+
+<!-- ================================================================= -->
+<h2 id="exemplos">Exemplos por linguagem</h2>
+
+<h4>curl</h4>
+<pre><code>curl -X POST http://localhost:8000/v1/embalar \
+  -H <span class="c-str">"Content-Type: application/json"</span> \
+  -H <span class="c-str">"X-API-Key: sua-chave"</span> \
+  -d <span class="c-str">'{
+    "itens": [{"sku":"TINTA-UV","quantidade":2}],
+    "caixas": [{"codigo":"CX-01","comprimento_cm":31,"largura_cm":27,"altura_cm":17,"carga_max_kg":15}],
+    "produtos": [{"sku":"TINTA-UV","comprimento_cm":6,"largura_cm":6,"altura_cm":18,"peso_kg":0.9}]
+  }'</span></code></pre>
+
+<h4>Node.js / Next.js (server-side — nunca chame do navegador com a chave embutida)</h4>
+<pre><code><span class="c-key">export async function</span> POST(req: Request) {
+  <span class="c-key">const</span> { itens, caixas, produtos } = <span class="c-key">await</span> req.json();
+
+  <span class="c-key">const</span> r = <span class="c-key">await</span> fetch(<span class="c-str">`</span>${process.env.PACKER_URL}<span class="c-str">/v1/embalar`</span>, {
+    method: <span class="c-str">"POST"</span>,
+    headers: { <span class="c-str">"Content-Type"</span>: <span class="c-str">"application/json"</span>, <span class="c-str">"X-API-Key"</span>: process.env.PACKER_KEY! },
+    body: JSON.stringify({ itens, caixas, produtos }),
+    signal: AbortSignal.timeout(<span class="c-num">3000</span>),
+  });
+
+  <span class="c-key">const</span> dados = <span class="c-key">await</span> r.json();
+  <span class="c-key">if</span> (dados.status !== <span class="c-str">"ok"</span>) {
+    <span class="c-key">return</span> Response.json({ erro: <span class="c-str">"cotacao_indisponivel"</span>, alertas: dados.alertas }, { status: <span class="c-num">422</span> });
+  }
+  <span class="c-key">return</span> Response.json(dados);
+}</code></pre>
+
+<h4>Python</h4>
+<pre><code><span class="c-key">import</span> httpx
+
+resp = httpx.post(<span class="c-str">"http://localhost:8000/v1/embalar"</span>, json={
+    <span class="c-str">"itens"</span>: [{<span class="c-str">"sku"</span>: <span class="c-str">"TINTA-UV"</span>, <span class="c-str">"quantidade"</span>: <span class="c-num">2</span>}],
+    <span class="c-str">"caixas"</span>: [{<span class="c-str">"codigo"</span>: <span class="c-str">"CX-01"</span>, <span class="c-str">"comprimento_cm"</span>: <span class="c-num">31</span>, <span class="c-str">"largura_cm"</span>: <span class="c-num">27</span>,
+                <span class="c-str">"altura_cm"</span>: <span class="c-num">17</span>, <span class="c-str">"carga_max_kg"</span>: <span class="c-num">15</span>}],
+    <span class="c-str">"produtos"</span>: [{<span class="c-str">"sku"</span>: <span class="c-str">"TINTA-UV"</span>, <span class="c-str">"comprimento_cm"</span>: <span class="c-num">6</span>, <span class="c-str">"largura_cm"</span>: <span class="c-num">6</span>,
+                 <span class="c-str">"altura_cm"</span>: <span class="c-num">18</span>, <span class="c-str">"peso_kg"</span>: <span class="c-num">0.9</span>}],
+}, headers={<span class="c-str">"X-API-Key"</span>: <span class="c-str">"sua-chave"</span>}, timeout=<span class="c-num">5.0</span>)
+
+dados = resp.json()</code></pre>
+
+<h4>PHP</h4>
+<pre><code>$resp = wp_remote_post(<span class="c-str">'http://localhost:8000/v1/embalar'</span>, [
+    <span class="c-str">'headers'</span> => [<span class="c-str">'Content-Type'</span> => <span class="c-str">'application/json'</span>, <span class="c-str">'X-API-Key'</span> => <span class="c-str">'sua-chave'</span>],
+    <span class="c-str">'body'</span> => json_encode([
+        <span class="c-str">'itens'</span> => [[<span class="c-str">'sku'</span> => <span class="c-str">'TINTA-UV'</span>, <span class="c-str">'quantidade'</span> => <span class="c-num">2</span>]],
+        <span class="c-str">'caixas'</span> => [...],
+        <span class="c-str">'produtos'</span> => [...],
+    ]),
+]);
+$dados = json_decode(wp_remote_retrieve_body($resp), true);</code></pre>
+
+<!-- ================================================================= -->
+<h2 id="tester">Testador incluído</h2>
+
+<p>Abra <code>docs/tester.html</code> num navegador (sirva por HTTP — <code>file://</code>
+quebra o IndexedDB em alguns navegadores). Ele guarda catálogos de <strong>caixas</strong> e
+<strong>produtos</strong> localmente no seu navegador (não é a API que persiste isso — é só o
+testador, pra você não digitar o mesmo JSON toda vez), monta o payload completo, chama
+<code>/v1/embalar</code> e <code>/v1/embalar/visualizar</code>, e mostra o layout 3D real
+embutido na página. Tem botão de exportar cada catálogo como JSON pronto pra colar direto
+numa requisição.</p>
+
+<!-- ================================================================= -->
+<h2 id="erros">Erros comuns</h2>
+
+<table>
+<tr><th>Sintoma</th><th>Causa</th></tr>
+<tr><td>422 em toda requisição</td>
+    <td>Falta <code>caixas</code> ou <code>produtos</code> no corpo — os dois são
+    obrigatórios nesta API (não existe modo "com catálogo do banco").</td></tr>
+<tr><td>Item cabe no papel mas o expedidor diz que não fecha a caixa</td>
+    <td>Você não informou <code>espessura_parede_cm</code> nem as medidas úteis; o vão
+    interno assumido ficou igual à externa por padrão, o que ignora a espessura da parede.</td></tr>
+<tr><td>422 dizendo que a espessura é "grande demais"</td>
+    <td>A espessura informada excede metade de algum eixo (o vão útil calculado ficaria ≤ 0).
+    Confira se não digitou a espessura em mm por engano.</td></tr>
+<tr><td>Produto "sempre em pé" viajou deitado</td>
+    <td><code>eixo_vertical</code> não bate com o eixo que realmente é o topo do produto no
+    seu cadastro.</td></tr>
+<tr><td>Motor sempre escolhe muitas caixas pequenas</td>
+    <td><code>custo_fixo_volume_reais</code> baixo demais ou ausente.</td></tr>
+<tr><td>Custo sai sempre zero</td>
+    <td>Nenhuma <code>transportadora</code> informada, e as caixas também não têm
+    <code>custo_reais</code> preenchido — confira o alerta <code>TRANSPORTADORA_PADRAO</code>
+    na resposta.</td></tr>
+<tr><td>Chamada do navegador falha silenciosamente (sem erro no servidor)</td>
+    <td>CORS. Confira <code>CORS_ORIGINS</code> no <code>.env</code>.</td></tr>
+<tr><td><code>caixa_fixa_codigo</code> dá 422</td>
+    <td>O código referenciado precisa existir na <em>mesma</em> lista <code>caixas</code>
+    desta requisição — não é uma referência a nada persistido.</td></tr>
+</table>
+
+<!-- ================================================================= -->
+<h2 id="alertas">Catálogo de alertas</h2>
+
+<table>
+<tr><th>Código</th><th>Significa</th></tr>
+<tr><td><code>SKU_NAO_ENCONTRADO</code></td>
+    <td>Item em <code>itens</code> sem entrada correspondente em <code>produtos</code>.
+    Ficou fora do cálculo.</td></tr>
+<tr><td><code>TRANSPORTADORA_PADRAO</code></td>
+    <td>Nenhuma <code>transportadora</code> informada; layout real, custo de frete zerado.</td></tr>
+<tr><td><code>LIMITE_TRANSPORTADORA</code></td>
+    <td>Um volume excede limite de postagem informado na transportadora.</td></tr>
+<tr><td><code>CAIXA_FORA_DO_LIMITE</code></td>
+    <td>Uma caixa do catálogo foi ignorada por não atender aos limites da transportadora.</td></tr>
+<tr><td><code>CAIXA_FIXA</code></td><td>Problema com a caixa obrigatória de um produto.</td></tr>
+<tr><td><code>TEMPO_ESGOTADO</code></td>
+    <td>Orçamento de tempo acabou antes de testar tudo. Resultado válido, mas pode não ser
+    o mais barato possível.</td></tr>
+<tr><td><code>PEDIDO_VAZIO</code></td><td>Nenhum item utilizável no pedido.</td></tr>
+</table>
+
+<!-- ================================================================= -->
+<h2 id="praticas">Boas práticas</h2>
+<ul>
+<li><strong>Trate <code>parcial</code> como bloqueio</strong>, não como aviso.</li>
+<li><strong>Sempre <code>timeout</code></strong> na chamada HTTP (o motor tem teto interno,
+    a rede não).</li>
+<li><strong>Não exponha a chave no navegador.</strong> Chame esta API do seu backend.</li>
+<li><strong>Preencha a medida útil das caixas</strong> sempre que puder medir de verdade.</li>
+<li><strong>Preencha <code>custo_fixo_volume_reais</code></strong> — sem isso o motor não
+    tem freio contra picotar o pedido em caixinhas.</li>
+<li><strong>Monte o catálogo de caixas e produtos no SEU sistema</strong> e mande completo a
+    cada chamada — esta API não lembra de nada entre requisições.</li>
+</ul>
+
+<footer>
+Motor de embalagem — API universal de cálculo · sem banco de dados, sem estado ·
+peso cubado = (C × L × A) ÷ divisor, calculado por caixa usada, não por item dentro dela.
+</footer>
+
+</main>
+</div>
+</body>
+</html>

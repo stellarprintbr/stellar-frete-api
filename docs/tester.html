@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testador — Motor de Embalagem</title>
+<style>
+  :root{
+    --tinta:#141b2d; --papel:#f2f0ea; --painel:#ffffff; --linha:#d9d5cb;
+    --azul:#1f4e79; --verde:#2f6b4f; --vermelho:#a8341f; --ambar:#8a6410;
+    --cinza:#6c6659; --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:14.5px;line-height:1.55;}
+  header{background:var(--tinta);color:var(--papel);padding:16px 24px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  header h1{font-size:17px;margin:0;font-weight:600;}
+  header .status{font-family:var(--mono);font-size:11.5px;color:#a9a48f;}
+  header .status.on{color:#8fd4ac;} header .status.off{color:#e08a78;}
+
+  .tabs{display:flex;gap:2px;background:var(--painel);border-bottom:1px solid var(--linha);
+    padding:0 20px;overflow-x:auto;}
+  .tab-btn{font-family:var(--mono);font-size:12.5px;padding:11px 16px;border:none;
+    background:none;color:var(--cinza);cursor:pointer;border-bottom:2px solid transparent;
+    white-space:nowrap;}
+  .tab-btn:hover{color:var(--tinta);}
+  .tab-btn.ativa{color:var(--azul);border-bottom-color:var(--azul);font-weight:600;}
+
+  main{max-width:1150px;margin:0 auto;padding:24px 20px 80px;}
+  .painel{display:none;}
+  .painel.ativa{display:block;}
+
+  h2{font-size:18px;margin:0 0 4px;}
+  .sub{color:var(--cinza);font-size:13px;margin:0 0 18px;max-width:74ch;}
+
+  .card{background:var(--painel);border:1px solid var(--linha);border-radius:7px;
+    padding:18px 20px;margin-bottom:16px;}
+  .card h3{margin:0 0 10px;font-size:14px;}
+
+  label{display:block;font-size:12px;font-weight:600;color:var(--cinza);
+    margin:12px 0 4px;text-transform:uppercase;letter-spacing:.03em;}
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=number],input[type=password],select,textarea{
+    width:100%;padding:8px 10px;border:1px solid var(--linha);border-radius:5px;
+    font-family:var(--mono);font-size:13px;background:#fbfaf7;color:var(--tinta);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--azul);outline-offset:-1px;}
+  .linha-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .linha-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .check{display:flex;align-items:center;gap:8px;margin-top:14px;}
+  .check input{width:auto;}
+  .check label{margin:0;text-transform:none;font-weight:400;color:var(--tinta);font-size:13px;}
+
+  button{font-family:var(--mono);font-size:12.5px;padding:9px 16px;border-radius:5px;
+    border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);cursor:pointer;
+    font-weight:600;}
+  button:hover{opacity:.85;}
+  button.secundario{background:var(--painel);color:var(--tinta);}
+  button.perigo{background:var(--vermelho);border-color:var(--vermelho);}
+  button.pequeno{padding:5px 10px;font-size:11px;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--linha);}
+  th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--cinza);
+     background:#f4f2ec;}
+  td input,td select{padding:5px 7px;font-size:12px;}
+  tr.linha-item{background:#fbfaf7;}
+
+  td.dim-cell{white-space:nowrap;}
+  td.dim-cell input{width:50px;}
+  .dim-campo{display:inline-flex;align-items:center;gap:3px;margin-right:6px;}
+  .dim-rotulo{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--cinza);
+    background:#eae7dd;border-radius:3px;padding:1px 4px;min-width:12px;text-align:center;}
+
+  pre.saida{background:var(--tinta);color:#e2e0d8;padding:14px 16px;border-radius:6px;
+    font-family:var(--mono);font-size:12px;overflow-x:auto;max-height:400px;overflow-y:auto;
+    margin-top:12px;white-space:pre-wrap;word-break:break-word;}
+
+  .badge{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:3px;
+    font-weight:700;display:inline-block;}
+  .badge.ok{background:#e2efe8;color:var(--verde);}
+  .badge.erro{background:#fae3dd;color:var(--vermelho);}
+  .badge.parcial{background:#fbf0d8;color:var(--ambar);}
+  .badge.pendente{background:#eee;color:var(--cinza);}
+
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--tinta);color:var(--papel);
+    padding:11px 18px;border-radius:6px;font-family:var(--mono);font-size:12.5px;
+    opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:50;}
+  .toast.mostrar{opacity:1;transform:translateY(0);}
+  .toast.erro{background:var(--vermelho);}
+
+  .kv{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;}
+  .kv div{background:#f4f2ec;border-radius:5px;padding:8px 14px;}
+  .kv .n{display:block;font-family:var(--mono);font-weight:700;font-size:16px;color:var(--azul);}
+  .kv .l{font-size:10px;text-transform:uppercase;color:var(--cinza);letter-spacing:.04em;}
+
+  .aviso{background:#fdf4e0;border-left:3px solid var(--ambar);padding:9px 14px;
+    font-size:12.5px;border-radius:4px;margin:10px 0;}
+  .info{background:#e9f0f6;border-left:3px solid var(--azul);padding:9px 14px;
+    font-size:12.5px;border-radius:4px;margin:10px 0;}
+
+  iframe.render3d{width:100%;height:520px;border:1px solid var(--linha);border-radius:7px;
+    margin-top:14px;background:#fff;}
+
+  .vazio{color:var(--cinza);font-size:13px;padding:14px 0;text-align:center;}
+
+  @media (max-width:640px){
+    .linha-2,.linha-3{grid-template-columns:1fr;}
+    main{padding:16px 12px 60px;}
+    table{font-size:11px;} th,td{padding:5px 6px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 Testador — Motor de Embalagem</h1>
+  <span id="status-conexao" class="status">verificando conexão…</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn ativa" data-tab="config">Configurações</button>
+  <button class="tab-btn" data-tab="caixas">Caixas</button>
+  <button class="tab-btn" data-tab="produtos">Produtos</button>
+  <button class="tab-btn" data-tab="pedido">Pedido &amp; 3D</button>
+</div>
+
+<main>
+
+  <!-- ============================================================= -->
+  <section id="painel-config" class="painel ativa">
+    <h2>Configurações</h2>
+    <p class="sub">Fica salvo no seu navegador (IndexedDB) — não é enviado a lugar nenhum além
+    da própria API que você configurar aqui.</p>
+
+    <div class="info">
+      Esta API não tem banco de dados nem catálogo cadastrado — ela é um serviço de cálculo
+      puro. Cada requisição precisa vir com <strong>tudo</strong> que o motor precisa: as
+      caixas disponíveis e os produtos do pedido. As abas <strong>Caixas</strong> e
+      <strong>Produtos</strong> deste testador guardam esse catálogo localmente (no seu
+      navegador) só pra facilitar montar o pedido — é esse catálogo local que vira o payload
+      enviado pra API.
+    </div>
+
+    <div class="card">
+      <label for="cfg-url">URL base da API</label>
+      <input type="text" id="cfg-url" placeholder="http://localhost:8000">
+
+      <label for="cfg-key">Chave de API (X-API-Key)</label>
+      <input type="password" id="cfg-key" placeholder="deixe em branco se API_KEY não estiver configurada">
+
+      <div class="botoes">
+        <button id="btn-salvar-config">Salvar</button>
+        <button class="secundario" id="btn-testar-conexao">Testar conexão (GET /v1/saude)</button>
+      </div>
+      <div id="config-resultado"></div>
+    </div>
+
+    <div class="card">
+      <h3>Transportadora (opcional)</h3>
+      <p class="sub" style="margin:0 0 10px">Se você não preencher nada aqui, a API usa um
+      perfil genérico com tarifa e custo fixo ZERO — o layout e a escolha de caixas continuam
+      corretos, só o custo em reais não significa nada. Preencha pra ter um custo real
+      comparável.</p>
+      <div class="linha-3">
+        <div>
+          <label for="cfg-tarifa">Tarifa por kg (R$)</label>
+          <input type="number" step="0.01" id="cfg-tarifa" value="0">
+        </div>
+        <div>
+          <label for="cfg-custofixo">Custo fixo por volume (R$)</label>
+          <input type="number" step="0.01" id="cfg-custofixo" value="0">
+        </div>
+        <div>
+          <label for="cfg-divisor">Divisor de cubagem (cm³)</label>
+          <input type="number" id="cfg-divisor" value="6000">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <section id="painel-caixas" class="painel">
+    <h2>Catálogo de caixas</h2>
+    <p class="sub">Guardado no IndexedDB do seu navegador. Esta é a lista de "caixas
+    disponíveis" que vai no payload de <code>POST /v1/embalar</code> a cada pedido.</p>
+
+    <div class="botoes">
+      <button class="secundario" id="btn-nova-caixa">+ nova caixa</button>
+      <button class="secundario" id="btn-exportar-caixas">Exportar como JSON</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <table id="tabela-caixas">
+        <thead>
+          <tr>
+            <th>Código</th><th>Nome</th><th>Externas (cm)</th>
+            <th>Espessura da parede (cm)</th><th>Vão útil calculado (cm)</th>
+            <th>Tara (kg)</th><th>Carga máx (kg)</th><th>Custo (R$)</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="corpo-caixas"></tbody>
+      </table>
+      <div class="vazio" id="caixas-vazio" style="display:none">Nenhuma caixa cadastrada ainda.</div>
+    </div>
+
+    <pre class="saida" id="sql-exportado" style="display:none"></pre>
+  </section>
+
+  <!-- ============================================================= -->
+  <section id="painel-produtos" class="painel">
+    <h2>Catálogo de produtos</h2>
+    <p class="sub">Também no IndexedDB. Cada produto aqui pode ser referenciado por SKU na aba
+    Pedido — é a lista <code>produtos</code> enviada junto com o pedido.</p>
+
+    <div class="botoes">
+      <button class="secundario" id="btn-novo-produto">+ novo produto</button>
+      <button class="secundario" id="btn-exportar-produtos">Exportar como JSON</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <table id="tabela-produtos">
+        <thead>
+          <tr>
+            <th>SKU</th><th>Nome</th><th>C×L×A (cm)</th><th>Peso (kg)</th><th>Categoria</th>
+            <th>Orientação</th><th>Empilhável</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="corpo-produtos"></tbody>
+      </table>
+      <div class="vazio" id="produtos-vazio" style="display:none">Nenhum produto cadastrado ainda.</div>
+    </div>
+
+    <pre class="saida" id="produtos-exportado" style="display:none"></pre>
+  </section>
+
+  <!-- ============================================================= -->
+  <section id="painel-pedido" class="painel">
+    <h2>Montar pedido e ver o layout</h2>
+    <p class="sub">Monta o payload completo (itens + caixas + produtos do seu catálogo local +
+    transportadora da aba Configurações) e chama <code>POST /v1/embalar</code> e
+    <code>POST /v1/embalar/visualizar</code>.</p>
+
+    <div class="card">
+      <label>Itens do pedido</label>
+      <table id="tabela-itens">
+        <thead><tr><th style="width:60%">SKU (do catálogo de produtos)</th><th>Quantidade</th><th></th></tr></thead>
+        <tbody id="corpo-itens"></tbody>
+      </table>
+      <datalist id="lista-skus"></datalist>
+      <div class="botoes"><button class="secundario pequeno" id="btn-add-item">+ adicionar item</button></div>
+
+      <label for="pedido-tempo" style="margin-top:16px">Tempo máximo (ms)</label>
+      <input type="number" id="pedido-tempo" value="800" min="50" style="max-width:160px">
+
+      <div class="botoes">
+        <button id="btn-calcular">Calcular (JSON)</button>
+        <button class="secundario" id="btn-visualizar">Ver layout 3D</button>
+      </div>
+    </div>
+
+    <div id="pedido-resultado"></div>
+    <div id="pedido-3d"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================================
+   IndexedDB
+   ====================================================================== */
+const DB_NOME = 'stellar_frete_tester';
+const DB_VERSAO = 2; // v2: adiciona a store 'produtos'
+
+function abrirDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NOME, DB_VERSAO);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('config')) db.createObjectStore('config', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('caixas')) db.createObjectStore('caixas', { keyPath: 'codigo' });
+      if (!db.objectStoreNames.contains('produtos')) db.createObjectStore('produtos', { keyPath: 'sku' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(store, chave) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(chave);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGetAll(store) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbPut(store, valor) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(valor);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDelete(store, chave) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(chave);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* ======================================================================
+   Utilidades
+   ====================================================================== */
+function mostrarToast(msg, ehErro) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast mostrar' + (ehErro ? ' erro' : '');
+  setTimeout(() => { t.className = 'toast'; }, 3200);
+}
+
+async function configAtual() {
+  const cfg = await idbGet('config', 'app');
+  return cfg || {
+    id: 'app', baseUrl: 'http://localhost:8000', apiKey: '',
+    tarifaKgReais: 0, custoFixoVolumeReais: 0, divisorCm3: 6000,
+  };
+}
+
+async function chamarApi(caminho, opcoes) {
+  const cfg = await configAtual();
+  const base = (cfg.baseUrl || '').replace(/\/+$/, '');
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, (opcoes && opcoes.headers) || {});
+  if (cfg.apiKey) headers['X-API-Key'] = cfg.apiKey;
+  const inicio = performance.now();
+  const resp = await fetch(base + caminho, Object.assign({}, opcoes, { headers }));
+  const tempoMs = Math.round(performance.now() - inicio);
+  return { resp, tempoMs };
+}
+
+/* ======================================================================
+   Abas
+   ====================================================================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativa'));
+    document.querySelectorAll('.painel').forEach(p => p.classList.remove('ativa'));
+    btn.classList.add('ativa');
+    document.getElementById('painel-' + btn.dataset.tab).classList.add('ativa');
+    if (btn.dataset.tab === 'pedido') atualizarListaSkus();
+  });
+});
+
+/* ======================================================================
+   Aba Configurações
+   ====================================================================== */
+async function carregarConfigNaTela() {
+  const cfg = await configAtual();
+  document.getElementById('cfg-url').value = cfg.baseUrl || '';
+  document.getElementById('cfg-key').value = cfg.apiKey || '';
+  document.getElementById('cfg-tarifa').value = cfg.tarifaKgReais ?? 0;
+  document.getElementById('cfg-custofixo').value = cfg.custoFixoVolumeReais ?? 0;
+  document.getElementById('cfg-divisor').value = cfg.divisorCm3 ?? 6000;
+}
+
+document.getElementById('btn-salvar-config').addEventListener('click', async () => {
+  const cfg = {
+    id: 'app',
+    baseUrl: document.getElementById('cfg-url').value.trim() || 'http://localhost:8000',
+    apiKey: document.getElementById('cfg-key').value,
+    tarifaKgReais: parseFloat(document.getElementById('cfg-tarifa').value) || 0,
+    custoFixoVolumeReais: parseFloat(document.getElementById('cfg-custofixo').value) || 0,
+    divisorCm3: parseInt(document.getElementById('cfg-divisor').value, 10) || 6000,
+  };
+  await idbPut('config', cfg);
+  mostrarToast('Configuração salva');
+  verificarConexao();
+});
+
+async function verificarConexao() {
+  const el = document.getElementById('status-conexao');
+  el.textContent = 'verificando conexão…';
+  el.className = 'status';
+  try {
+    const { resp, tempoMs } = await chamarApi('/v1/saude', { method: 'GET' });
+    if (resp.ok) { el.textContent = `conectado (${tempoMs}ms)`; el.className = 'status on'; }
+    else { el.textContent = `API respondeu ${resp.status}`; el.className = 'status off'; }
+  } catch (e) {
+    el.textContent = 'sem conexão com a API'; el.className = 'status off';
+  }
+}
+
+document.getElementById('btn-testar-conexao').addEventListener('click', async () => {
+  const out = document.getElementById('config-resultado');
+  out.innerHTML = '<pre class="saida">testando…</pre>';
+  try {
+    const { resp, tempoMs } = await chamarApi('/v1/saude', { method: 'GET' });
+    const corpo = await resp.json().catch(() => ({}));
+    out.innerHTML = `<pre class="saida">HTTP ${resp.status} · ${tempoMs}ms\n${JSON.stringify(corpo, null, 2)}</pre>`;
+    verificarConexao();
+  } catch (e) {
+    out.innerHTML = `<pre class="saida">Falha ao conectar: ${e.message}\n\nA URL está certa? A API está no ar? Se estiver noutro domínio, o CORS precisa liberar este.</pre>`;
+  }
+});
+
+/* ======================================================================
+   Aba Caixas
+   ====================================================================== */
+function linhaCaixaHtml(c) {
+  return `<tr data-codigo="${c.codigo}">
+    <td><input type="text" class="cx-codigo" value="${c.codigo}"></td>
+    <td><input type="text" class="cx-nome" value="${c.nome || ''}"></td>
+    <td class="dim-cell">
+      <label class="dim-campo"><span class="dim-rotulo">C</span><input type="number" step="0.1" class="cx-c" value="${c.comprimento_cm ?? 0}"></label>
+      <label class="dim-campo"><span class="dim-rotulo">L</span><input type="number" step="0.1" class="cx-l" value="${c.largura_cm ?? 0}"></label>
+      <label class="dim-campo"><span class="dim-rotulo">A</span><input type="number" step="0.1" class="cx-a" value="${c.altura_cm ?? 0}"></label>
+    </td>
+    <td><input type="number" step="0.1" min="0" class="cx-espessura" value="${c.espessura_parede_cm ?? 0.5}" style="width:64px"></td>
+    <td class="cx-util-calculado" style="font-family:var(--mono);font-size:11.5px;white-space:nowrap;">—</td>
+    <td><input type="number" step="0.01" class="cx-tara" value="${c.peso_tara_kg ?? 0}" style="width:64px"></td>
+    <td><input type="number" step="0.1" class="cx-carga" value="${c.carga_max_kg ?? 0}" style="width:64px"></td>
+    <td><input type="number" step="0.01" class="cx-custo" value="${c.custo_reais ?? 0}" style="width:64px"></td>
+    <td>
+      <button class="secundario pequeno" data-acao="salvar">salvar</button>
+      <button class="perigo pequeno" data-acao="excluir">x</button>
+    </td>
+  </tr>`;
+}
+
+function calcularUtil(tr) {
+  const c = parseFloat(tr.querySelector('.cx-c').value) || 0;
+  const l = parseFloat(tr.querySelector('.cx-l').value) || 0;
+  const a = parseFloat(tr.querySelector('.cx-a').value) || 0;
+  const esp = parseFloat(tr.querySelector('.cx-espessura').value) || 0;
+  return { uc: c - 2 * esp, ul: l - 2 * esp, ua: a - 2 * esp };
+}
+
+function atualizarUtilExibido(tr) {
+  const { uc, ul, ua } = calcularUtil(tr);
+  const alvo = tr.querySelector('.cx-util-calculado');
+  if (uc <= 0 || ul <= 0 || ua <= 0) {
+    alvo.textContent = 'espessura grande demais';
+    alvo.style.color = 'var(--vermelho)';
+  } else {
+    alvo.textContent = `${uc.toFixed(1)} × ${ul.toFixed(1)} × ${ua.toFixed(1)}`;
+    alvo.style.color = 'var(--cinza)';
+  }
+}
+
+// delegação: qualquer alteração nas dimensões ou na espessura recalcula
+// o vão útil exibido na hora, sem precisar salvar antes pra ver o resultado
+document.getElementById('corpo-caixas').addEventListener('input', (e) => {
+  if (e.target.matches('.cx-c,.cx-l,.cx-a,.cx-espessura')) {
+    atualizarUtilExibido(e.target.closest('tr'));
+  }
+});
+
+function lerLinhaCaixa(tr) {
+  return {
+    codigo: tr.querySelector('.cx-codigo').value.trim(),
+    nome: tr.querySelector('.cx-nome').value.trim(),
+    comprimento_cm: parseFloat(tr.querySelector('.cx-c').value) || 0,
+    largura_cm: parseFloat(tr.querySelector('.cx-l').value) || 0,
+    altura_cm: parseFloat(tr.querySelector('.cx-a').value) || 0,
+    espessura_parede_cm: parseFloat(tr.querySelector('.cx-espessura').value) || 0,
+    peso_tara_kg: parseFloat(tr.querySelector('.cx-tara').value) || 0,
+    carga_max_kg: parseFloat(tr.querySelector('.cx-carga').value) || 0,
+    custo_reais: parseFloat(tr.querySelector('.cx-custo').value) || 0,
+  };
+}
+
+async function recarregarTabelaCaixas() {
+  const corpo = document.getElementById('corpo-caixas');
+  const vazio = document.getElementById('caixas-vazio');
+  const caixas = (await idbGetAll('caixas')).sort((a, b) => a.codigo.localeCompare(b.codigo));
+  corpo.innerHTML = caixas.map(linhaCaixaHtml).join('');
+  vazio.style.display = caixas.length ? 'none' : 'block';
+  corpo.querySelectorAll('tr').forEach(atualizarUtilExibido);
+}
+
+document.getElementById('corpo-caixas').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-acao]');
+  if (!btn) return;
+  const tr = btn.closest('tr');
+  const codigoOriginal = tr.dataset.codigo;
+  if (btn.dataset.acao === 'excluir') {
+    await idbDelete('caixas', codigoOriginal);
+    mostrarToast('Caixa removida do catálogo local');
+    recarregarTabelaCaixas();
+    return;
+  }
+  if (btn.dataset.acao === 'salvar') {
+    const caixa = lerLinhaCaixa(tr);
+    if (!caixa.codigo) { mostrarToast('Código é obrigatório', true); return; }
+    if (caixa.comprimento_cm <= 0 || caixa.largura_cm <= 0 || caixa.altura_cm <= 0) {
+      mostrarToast('Dimensões externas precisam ser maiores que zero', true); return;
+    }
+    if (caixa.carga_max_kg <= 0) { mostrarToast('Carga máxima precisa ser maior que zero', true); return; }
+    const { uc, ul, ua } = calcularUtil(tr);
+    if (uc <= 0 || ul <= 0 || ua <= 0) {
+      mostrarToast('Espessura grande demais: o vão útil calculado ficaria zero ou negativo', true);
+      return;
+    }
+    if (codigoOriginal && codigoOriginal !== caixa.codigo) await idbDelete('caixas', codigoOriginal);
+    await idbPut('caixas', caixa);
+    mostrarToast('Caixa salva');
+    recarregarTabelaCaixas();
+  }
+});
+
+document.getElementById('btn-nova-caixa').addEventListener('click', () => {
+  const codigo = 'CX-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  document.getElementById('corpo-caixas').insertAdjacentHTML('beforeend', linhaCaixaHtml({
+    codigo, nome: 'Nova caixa', comprimento_cm: 0, largura_cm: 0, altura_cm: 0,
+    espessura_parede_cm: 0.5, peso_tara_kg: 0, carga_max_kg: 0, custo_reais: 0,
+  }));
+  document.getElementById('caixas-vazio').style.display = 'none';
+  atualizarUtilExibido(document.getElementById('corpo-caixas').lastElementChild);
+});
+
+document.getElementById('btn-exportar-caixas').addEventListener('click', async () => {
+  const caixas = await idbGetAll('caixas');
+  const saida = document.getElementById('sql-exportado');
+  saida.style.display = 'block';
+  if (!caixas.length) { saida.textContent = 'Nenhuma caixa no catálogo local ainda.'; return; }
+  const lista = caixas.map(({ codigo, nome, comprimento_cm, largura_cm, altura_cm,
+    espessura_parede_cm, peso_tara_kg, carga_max_kg, custo_reais }) =>
+    ({ codigo, nome, comprimento_cm, largura_cm, altura_cm,
+       espessura_parede_cm, peso_tara_kg, carga_max_kg, custo_reais }));
+  const texto = JSON.stringify(lista, null, 2);
+  saida.textContent = texto;
+  try { await navigator.clipboard.writeText(texto); mostrarToast('JSON copiado pra área de transferência'); }
+  catch (e) { mostrarToast('JSON gerado abaixo'); }
+});
+
+/* ======================================================================
+   Aba Produtos
+   ====================================================================== */
+const ORIENTACOES = ['livre', 'em_pe', 'deitado', 'travada'];
+
+function linhaProdutoHtml(p) {
+  const r = p.regra || {};
+  const opcoesOrientacao = ORIENTACOES.map(o =>
+    `<option value="${o}" ${r.orientacao === o ? 'selected' : ''}>${o}</option>`).join('');
+  return `<tr data-sku="${p.sku}">
+    <td><input type="text" class="pr-sku" value="${p.sku}"></td>
+    <td><input type="text" class="pr-nome" value="${p.nome || ''}"></td>
+    <td class="dim-cell">
+      <label class="dim-campo"><span class="dim-rotulo">C</span><input type="number" step="0.1" class="pr-c" value="${p.comprimento_cm ?? 0}"></label>
+      <label class="dim-campo"><span class="dim-rotulo">L</span><input type="number" step="0.1" class="pr-l" value="${p.largura_cm ?? 0}"></label>
+      <label class="dim-campo"><span class="dim-rotulo">A</span><input type="number" step="0.1" class="pr-a" value="${p.altura_cm ?? 0}"></label>
+    </td>
+    <td><input type="number" step="0.01" class="pr-peso" value="${p.peso_kg ?? 0}" style="width:64px"></td>
+    <td><input type="text" class="pr-categoria" value="${p.categoria || 'geral'}" style="width:90px"></td>
+    <td><select class="pr-orientacao">${opcoesOrientacao}</select></td>
+    <td><input type="checkbox" class="pr-empilhavel" ${r.empilhavel !== false ? 'checked' : ''}></td>
+    <td>
+      <button class="secundario pequeno" data-acao="salvar">salvar</button>
+      <button class="perigo pequeno" data-acao="excluir">x</button>
+    </td>
+  </tr>`;
+}
+
+function lerLinhaProduto(tr) {
+  return {
+    sku: tr.querySelector('.pr-sku').value.trim(),
+    nome: tr.querySelector('.pr-nome').value.trim(),
+    comprimento_cm: parseFloat(tr.querySelector('.pr-c').value) || 0,
+    largura_cm: parseFloat(tr.querySelector('.pr-l').value) || 0,
+    altura_cm: parseFloat(tr.querySelector('.pr-a').value) || 0,
+    peso_kg: parseFloat(tr.querySelector('.pr-peso').value) || 0,
+    categoria: tr.querySelector('.pr-categoria').value.trim() || 'geral',
+    regra: {
+      orientacao: tr.querySelector('.pr-orientacao').value,
+      eixo_vertical: 'A',
+      empilhavel: tr.querySelector('.pr-empilhavel').checked,
+    },
+  };
+}
+
+async function recarregarTabelaProdutos() {
+  const corpo = document.getElementById('corpo-produtos');
+  const vazio = document.getElementById('produtos-vazio');
+  const produtos = (await idbGetAll('produtos')).sort((a, b) => a.sku.localeCompare(b.sku));
+  corpo.innerHTML = produtos.map(linhaProdutoHtml).join('');
+  vazio.style.display = produtos.length ? 'none' : 'block';
+}
+
+document.getElementById('corpo-produtos').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-acao]');
+  if (!btn) return;
+  const tr = btn.closest('tr');
+  const skuOriginal = tr.dataset.sku;
+  if (btn.dataset.acao === 'excluir') {
+    await idbDelete('produtos', skuOriginal);
+    mostrarToast('Produto removido do catálogo local');
+    recarregarTabelaProdutos();
+    return;
+  }
+  if (btn.dataset.acao === 'salvar') {
+    const produto = lerLinhaProduto(tr);
+    if (!produto.sku) { mostrarToast('SKU é obrigatório', true); return; }
+    if (produto.comprimento_cm <= 0 || produto.largura_cm <= 0 || produto.altura_cm <= 0) {
+      mostrarToast('Dimensões precisam ser maiores que zero', true); return;
+    }
+    if (produto.peso_kg <= 0) { mostrarToast('Peso precisa ser maior que zero', true); return; }
+    if (skuOriginal && skuOriginal !== produto.sku) await idbDelete('produtos', skuOriginal);
+    await idbPut('produtos', produto);
+    mostrarToast('Produto salvo');
+    recarregarTabelaProdutos();
+  }
+});
+
+document.getElementById('btn-novo-produto').addEventListener('click', () => {
+  const sku = 'SKU-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  document.getElementById('corpo-produtos').insertAdjacentHTML('beforeend', linhaProdutoHtml({
+    sku, nome: 'Novo produto', comprimento_cm: 0, largura_cm: 0, altura_cm: 0,
+    peso_kg: 0, categoria: 'geral', regra: { orientacao: 'livre', empilhavel: true },
+  }));
+  document.getElementById('produtos-vazio').style.display = 'none';
+});
+
+document.getElementById('btn-exportar-produtos').addEventListener('click', async () => {
+  const produtos = await idbGetAll('produtos');
+  const saida = document.getElementById('produtos-exportado');
+  saida.style.display = 'block';
+  if (!produtos.length) { saida.textContent = 'Nenhum produto no catálogo local ainda.'; return; }
+  const texto = JSON.stringify(produtos, null, 2);
+  saida.textContent = texto;
+  try { await navigator.clipboard.writeText(texto); mostrarToast('JSON copiado pra área de transferência'); }
+  catch (e) { mostrarToast('JSON gerado abaixo'); }
+});
+
+/* ======================================================================
+   Aba Pedido & 3D
+   ====================================================================== */
+let contadorLinhas = 0;
+
+function linhaItemHtml(sku, qtd) {
+  const id = 'item-' + (contadorLinhas++);
+  return `<tr class="linha-item" id="${id}">
+    <td><input type="text" class="campo-sku" list="lista-skus" value="${sku || ''}" placeholder="ex.: TINTA-UV"></td>
+    <td><input type="number" class="campo-qtd" value="${qtd || 1}" min="1"></td>
+    <td><button class="secundario pequeno" onclick="document.getElementById('${id}').remove()">remover</button></td>
+  </tr>`;
+}
+
+document.getElementById('btn-add-item').addEventListener('click', () => {
+  document.getElementById('corpo-itens').insertAdjacentHTML('beforeend', linhaItemHtml());
+});
+document.getElementById('corpo-itens').insertAdjacentHTML('beforeend', linhaItemHtml());
+
+async function atualizarListaSkus() {
+  const produtos = await idbGetAll('produtos');
+  document.getElementById('lista-skus').innerHTML =
+    produtos.map(p => `<option value="${p.sku}">`).join('');
+}
+
+async function montarPayload() {
+  const caixas = (await idbGetAll('caixas')).map(({ codigo, nome, comprimento_cm, largura_cm,
+    altura_cm, espessura_parede_cm, peso_tara_kg, carga_max_kg, custo_reais }) =>
+    ({ codigo, nome, comprimento_cm, largura_cm, altura_cm,
+       espessura_parede_cm, peso_tara_kg, carga_max_kg, custo_reais }));
+
+  const produtos = (await idbGetAll('produtos')).map(({ sku, nome, comprimento_cm, largura_cm,
+    altura_cm, peso_kg, categoria, regra }) => ({ sku, nome, comprimento_cm, largura_cm,
+    altura_cm, peso_kg, categoria, regra }));
+
+  const itens = [];
+  document.querySelectorAll('#corpo-itens tr').forEach(tr => {
+    const sku = tr.querySelector('.campo-sku').value.trim();
+    const qtd = parseInt(tr.querySelector('.campo-qtd').value, 10) || 0;
+    if (sku && qtd > 0) itens.push({ sku, quantidade: qtd });
+  });
+
+  const cfg = await configAtual();
+  const payload = {
+    itens, caixas, produtos,
+    opcoes: { tempo_max_ms: parseInt(document.getElementById('pedido-tempo').value, 10) || 800 },
+  };
+  if (cfg.tarifaKgReais || cfg.custoFixoVolumeReais) {
+    payload.transportadora = {
+      tarifa_kg_reais: cfg.tarifaKgReais || 0,
+      custo_fixo_volume_reais: cfg.custoFixoVolumeReais || 0,
+      divisor_cm3: cfg.divisorCm3 || 6000,
+    };
+  }
+  return payload;
+}
+
+function renderizarResultado(dados) {
+  const el = document.getElementById('pedido-resultado');
+  const statusClasse = dados.status === 'ok' ? 'ok' : (dados.status === 'parcial' ? 'parcial' : 'erro');
+
+  let alertasHtml = '';
+  if (dados.alertas && dados.alertas.length) {
+    alertasHtml = '<div class="aviso"><strong>Alertas:</strong><ul style="margin:6px 0 0;padding-left:18px">' +
+      dados.alertas.map(a => `<li><code>${a.codigo}</code> — ${a.mensagem}</li>`).join('') + '</ul></div>';
+  }
+
+  let resumoHtml = '';
+  if (dados.resumo) {
+    resumoHtml = `<div class="kv">
+      <div><span class="n">${dados.resumo.total_volumes}</span><span class="l">volumes</span></div>
+      <div><span class="n">${dados.resumo.peso_taxavel_total_kg}kg</span><span class="l">peso taxável</span></div>
+      <div><span class="n">R$ ${(dados.resumo.custo_estimado_centavos/100).toFixed(2)}</span><span class="l">custo estimado</span></div>
+    </div>`;
+  }
+
+  let tabelaVolumes = '';
+  if (dados.volumes && dados.volumes.length) {
+    tabelaVolumes = `<table><thead><tr>
+      <th>#</th><th>Caixa</th><th>Cubado</th><th>Real</th><th>Ocupação</th><th>Itens</th>
+    </tr></thead><tbody>` + dados.volumes.map(v => `<tr>
+      <td>${v.sequencia}</td>
+      <td>${v.caixa ? v.caixa.codigo : 'sem caixa'}</td>
+      <td>${v.peso_cubado_kg}kg</td>
+      <td>${v.peso_real_kg}kg</td>
+      <td>${v.ocupacao_percentual != null ? v.ocupacao_percentual + '%' : '—'}</td>
+      <td>${v.itens.map(i => i.sku).join(', ')}</td>
+    </tr>`).join('') + '</tbody></table>';
+  }
+
+  el.innerHTML = `<div class="card">
+    <h3><span class="badge ${statusClasse}">${dados.status}</span>
+      ${dados.diagnostico ? ` · ${dados.diagnostico.tempo_ms}ms` : ''}
+    </h3>
+    ${resumoHtml}${alertasHtml}${tabelaVolumes}
+    <pre class="saida">${JSON.stringify(dados, null, 2)}</pre>
+  </div>`;
+}
+
+document.getElementById('btn-calcular').addEventListener('click', async () => {
+  const el = document.getElementById('pedido-resultado');
+  const payload = await montarPayload();
+  if (!payload.itens.length) { mostrarToast('Adicione ao menos um item', true); return; }
+  if (!payload.caixas.length) { mostrarToast('Cadastre ao menos uma caixa na aba Caixas', true); return; }
+  if (!payload.produtos.length) { mostrarToast('Cadastre ao menos um produto na aba Produtos', true); return; }
+
+  el.innerHTML = '<div class="card">calculando…</div>';
+  try {
+    const { resp } = await chamarApi('/v1/embalar', { method: 'POST', body: JSON.stringify(payload) });
+    const dados = await resp.json();
+    if (!resp.ok) {
+      el.innerHTML = `<div class="card"><span class="badge erro">HTTP ${resp.status}</span>
+        <pre class="saida">${JSON.stringify(dados, null, 2)}</pre></div>`;
+      return;
+    }
+    renderizarResultado(dados);
+  } catch (e) {
+    el.innerHTML = `<div class="card"><span class="badge erro">falha de rede</span><p>${e.message}</p></div>`;
+  }
+});
+
+document.getElementById('btn-visualizar').addEventListener('click', async () => {
+  const el3d = document.getElementById('pedido-3d');
+  const payload = await montarPayload();
+  if (!payload.itens.length) { mostrarToast('Adicione ao menos um item', true); return; }
+  if (!payload.caixas.length) { mostrarToast('Cadastre ao menos uma caixa na aba Caixas', true); return; }
+  if (!payload.produtos.length) { mostrarToast('Cadastre ao menos um produto na aba Produtos', true); return; }
+
+  el3d.innerHTML = '<div class="card">gerando layout 3D…</div>';
+  try {
+    const cfg = await configAtual();
+    const base = (cfg.baseUrl || '').replace(/\/+$/, '');
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey) headers['X-API-Key'] = cfg.apiKey;
+    const resp = await fetch(base + '/v1/embalar/visualizar', {
+      method: 'POST', headers, body: JSON.stringify(payload),
+    });
+    const html = await resp.text();
+    if (!resp.ok) {
+      el3d.innerHTML = `<div class="card"><span class="badge erro">HTTP ${resp.status}</span><pre class="saida">${html}</pre></div>`;
+      return;
+    }
+    el3d.innerHTML = '<div class="card"><h3>Layout 3D</h3><iframe class="render3d" sandbox="allow-scripts"></iframe></div>';
+    el3d.querySelector('iframe').srcdoc = html;
+  } catch (e) {
+    el3d.innerHTML = `<div class="card"><span class="badge erro">falha de rede</span><p>${e.message}</p></div>`;
+  }
+});
+
+/* ======================================================================
+   Inicialização
+   ====================================================================== */
+(async function iniciar() {
+  await carregarConfigNaTela();
+  await recarregarTabelaCaixas();
+  await recarregarTabelaProdutos();
+  await atualizarListaSkus();
+  verificarConexao();
+})();
+</script>
+</body>
+</html>

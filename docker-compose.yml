@@ -1,0 +1,10 @@
+# Um serviço só — não existe banco pra orquestrar. Isto aqui é conveniência
+# pra rodar local com variáveis de ambiente; em produção, um `docker run`
+# direto (ou o orquestrador que você já usa) serve igual.
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
